@@ -1,5 +1,5 @@
 
-import { matchProfileField } from "../shared/field-mapping.js";
+import { matchProfileField, findMatchingOption, } from "../shared/field-mapping.js";
 
 const UNSUPPORTED_TYPES = new Set([
     "password",
@@ -69,15 +69,9 @@ function setFieldValue(field, value) {
     if (!value) return false;
 
     if (field instanceof HTMLSelectElement) {
-        const matchingOption = Array.from(field.options).find(
-            (option) =>
-                option.value.trim().toLowerCase() === value.trim().toLowerCase() ||
-                option.textContent.trim().toLowerCase() === value.trim().toLowerCase()
-        );
+        const matchingOption = findMatchingOption(field, value);
 
-        if (!matchingOption || matchingOption.disabled) {
-            return false;
-        }
+        if (!matchingOption) return false;
 
         field.value = matchingOption.value;
     } else {
@@ -114,11 +108,7 @@ function fillApplication(profile) {
     for (const field of fields) {
         if (!isEligibleField(field)) continue;
 
-        if (
-            field instanceof HTMLSelectElement
-                ? field.selectedIndex > 0 && field.value.trim() !== ""
-                : field.value.trim() !== ""
-        ) {
+        if (field.value.trim()) {
             alreadyFilled++;
             continue;
         }

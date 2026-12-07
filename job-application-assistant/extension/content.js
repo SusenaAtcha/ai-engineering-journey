@@ -46,6 +46,16 @@
       value: value.trim()
     };
   }
+  function findMatchingOption(select, value) {
+    if (!select || select.disabled || typeof value !== "string" || !value.trim()) {
+      return null;
+    }
+    const normalizedValue = value.trim().toLowerCase();
+    return Array.from(select.options).find((option) => {
+      if (option.disabled) return false;
+      return option.value.trim().toLowerCase() === normalizedValue || option.textContent.trim().toLowerCase() === normalizedValue;
+    }) ?? null;
+  }
   var FIELD_RULES;
   var init_field_mapping = __esm({
     "shared/field-mapping.js"() {
@@ -144,12 +154,8 @@
       function setFieldValue(field, value) {
         if (!value) return false;
         if (field instanceof HTMLSelectElement) {
-          const matchingOption = Array.from(field.options).find(
-            (option) => option.value.trim().toLowerCase() === value.trim().toLowerCase() || option.textContent.trim().toLowerCase() === value.trim().toLowerCase()
-          );
-          if (!matchingOption || matchingOption.disabled) {
-            return false;
-          }
+          const matchingOption = findMatchingOption(field, value);
+          if (!matchingOption) return false;
           field.value = matchingOption.value;
         } else {
           const prototype = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -173,7 +179,7 @@
         let unmatched = 0;
         for (const field of fields) {
           if (!isEligibleField(field)) continue;
-          if (field instanceof HTMLSelectElement ? field.selectedIndex > 0 && field.value.trim() !== "" : field.value.trim() !== "") {
+          if (field.value.trim()) {
             alreadyFilled++;
             continue;
           }

@@ -80,3 +80,28 @@ export function matchProfileField(
     value: value.trim(),
   };
 }
+
+export function findMatchingOption(select, value) {
+  if (
+    !select ||
+    select.disabled ||
+    typeof value !== "string" ||
+    !value.trim()
+  ) {
+    return null;
+  }
+
+  const normalizedValue = value.trim().toLowerCase();
+
+  return (
+    Array.from(select.options).find((option) => {
+      if (option.disabled) return false;
+
+      return (
+        option.value.trim().toLowerCase() === normalizedValue ||
+        option.textContent.trim().toLowerCase() === normalizedValue
+      );
+    }) ?? null
+  );
+}
+
